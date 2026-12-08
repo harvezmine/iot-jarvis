@@ -163,3 +163,17 @@ def test_turn_row_dedupes_providers():
     t = Turn(device_id="d")
     t.tts_used = ["echo", "echo", "edge"]
     assert t.as_row()["tts_provider"] == "echo,edge"
+
+
+def test_served_under_base_path_and_at_root(client, monkeypatch):
+    c, _ = client
+    r = c.get("/jarvis", follow_redirects=False)
+    assert r.status_code == 308 and r.headers["location"] == "/jarvis/"
+    assert c.get("/jarvis/").headers["content-type"].startswith("text/html")
+    assert c.get("/jarvis/static/app.js").status_code == 200
+    assert c.get("/jarvis/healthz").json() == {"ok": True}
+    assert c.get("/healthz").json() == {"ok": True}
+    assert c.get("/jarvisx/healthz").status_code == 404
+    monkeypatch.setattr(main.assistant, "brain", FakeBrain(["Halo juga."]))
+    r = c.post("/jarvis/v1/converse", content=b"Halo", headers={**DEVICE, "Content-Type": "text/plain"})
+    assert r.status_code == 200 and r.content.strip() == b"Halo juga."

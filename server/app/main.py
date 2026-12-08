@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import audio, prompts
@@ -47,8 +47,38 @@ async def lifespan(_: FastAPI):
     await assistant.aclose()
 
 
+class BasePath:
+    """Serve the app under a path prefix (BASE_PATH, e.g. /jarvis) as well as at /.
+
+    The Cloudflare tunnel forwards /jarvis/... unchanged, so the prefix is cut here
+    and the app routes as if it were mounted at /. The web UI uses only relative
+    URLs, so it works either way; /jarvis redirects to /jarvis/ so they resolve
+    inside the prefix.
+    """
+
+    def __init__(self, app, prefix: str):
+        self.app, self.prefix = app, prefix
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope["path"]
+            if path == self.prefix:
+                query = scope.get("query_string", b"").decode("latin-1")
+                target = self.prefix + "/" + (f"?{query}" if query else "")
+                await RedirectResponse(target, status_code=308)(scope, receive, send)
+                return
+            if path.startswith(self.prefix + "/"):
+                scope = dict(scope, path=path[len(self.prefix):])
+                raw = scope.get("raw_path")
+                if raw and raw.startswith(self.prefix.encode() + b"/"):
+                    scope["raw_path"] = raw[len(self.prefix):]
+        await self.app(scope, receive, send)
+
+
 app = FastAPI(title="Jarvis", docs_url=None, redoc_url=None, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+if settings.base_path:
+    app.add_middleware(BasePath, prefix=settings.base_path)
 
 
 # ---------------------------------------------------------------------- auth

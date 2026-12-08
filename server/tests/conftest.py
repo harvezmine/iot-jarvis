@@ -12,4 +12,5 @@ for name in list(os.environ):
 os.environ["OPENROUTER_API_KEY"] = "test-key"
 os.environ["DEVICE_KEYS"] = "esp32-test:dev-secret"
 os.environ["ADMIN_KEY"] = "admin-secret"
+os.environ["BASE_PATH"] = "/jarvis"  # every route must also work at the root
 os.environ.setdefault("DATA_DIR", str(ROOT / ".pytest_cache" / "data"))

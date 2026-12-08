@@ -85,4 +85,13 @@ Kalau sebuah provider gagal, server otomatis pindah ke provider berikutnya. Erro
 
 ## Deploy
 
-Server dijalankan dengan Docker (`server/docker-compose.yml`) di folder home server dan dihubungkan ke Cloudflare Tunnel untuk `bca.ai.id`. Container bergabung ke network Docker milik tunnel. `../.env` di server wajib berisi `DEVICE_KEYS` dan `ADMIN_KEY`.
+Saat ini berjalan di **https://bca.ai.id/jarvis/** (server `harvez`, folder `~/iot-jarvis`).
+
+- Jalur request: Cloudflare → tunnel `portalio` → container nginx `bca-placeholder` (halaman "Under Construction" di `/`) → path `/jarvis` diteruskan ke container `iot-jarvis:8000`. Keduanya ada di network Docker `portalio_default`.
+- Config nginx-nya ada di [`deploy/bca-placeholder.conf`](deploy/bca-placeholder.conf). Config ini disalin ke dalam container, jadi **kalau `bca-placeholder` dibuat ulang, jalankan lagi perintah install di bagian atas file itu**. Config bawaan disimpan di `/etc/nginx/conf.d/default.conf.orig` di dalam container.
+- `~/iot-jarvis/.env` berisi kunci provider, `DEVICE_KEYS`, `ADMIN_KEY`, dan `BASE_PATH=/jarvis`. File ini tidak ada di git. Untuk melihat admin key: `grep ADMIN_KEY ~/iot-jarvis/.env`.
+- Update setelah push ke GitHub:
+  ```bash
+  cd ~/iot-jarvis && git pull && cd server && docker compose up -d --build
+  ```
+- Log: `docker logs -f iot-jarvis`. Cek kesehatan dari server: `curl localhost:8787/healthz`.

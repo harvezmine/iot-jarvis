@@ -53,6 +53,12 @@ def _parse_devices(raw: str) -> dict[str, str]:
     return devices
 
 
+def _normalize_base_path(raw: str) -> str:
+    """"jarvis/", "/jarvis" -> "/jarvis"; "", "/" -> ""."""
+    path = raw.strip().strip("/")
+    return f"/{path}" if path else ""
+
+
 # Values the dashboard may override at runtime.
 TUNABLE = (
     "llm_model",
@@ -110,6 +116,10 @@ class Settings:
     device_keys: dict[str, str] = field(default_factory=dict)  # key -> device id
     admin_key: str = ""
 
+    # URL prefix when served under a path of a shared domain, e.g. "/jarvis".
+    # The proxy (Cloudflare tunnel) does not strip it, so the app does.
+    base_path: str = ""
+
     data_dir: Path = SERVER_ROOT / "data"
 
     @classmethod
@@ -142,6 +152,7 @@ class Settings:
             max_record_seconds=int(_env("MAX_RECORD_SECONDS", default=str(d.max_record_seconds))),
             device_keys=_parse_devices(_env("DEVICE_KEYS")),
             admin_key=_env("ADMIN_KEY"),
+            base_path=_normalize_base_path(_env("BASE_PATH")),
             data_dir=Path(_env("DATA_DIR", default=str(d.data_dir))),
         )
 
