@@ -3,98 +3,189 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jarvis — Simulator</title>
-  <link rel="stylesheet" href="static/style.css">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#100e0c">
+  <title>Jarvis · Konsol</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23100e0c'/%3E%3Cpath d='M12 5.6V2.9M15.2 6.5l.8-1.4M17.5 8.8l2-1.2M18.4 12h1.2M17.5 15.2l2.3 1.3M15.2 17.5l.8 1.4M12 18.4v2M8.8 17.5l-.6 1.1M6.5 15.2l-2.3 1.3M5.6 12H4.2M6.5 8.8 4.6 7.7M8.8 6.5l-.5-.9' stroke='%23f3ae51' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23f3ae51'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="static/style.css?v=2">
 </head>
-<body>
-  <header class="top">
-    <div class="brand"><span class="dot" id="statusDot"></span><b>Jarvis</b><span class="muted">simulator perangkat</span></div>
-    <div class="keybox">
-      <input id="adminKey" type="password" placeholder="Admin key" autocomplete="off">
-      <button id="saveKey" class="ghost">Simpan</button>
+<body data-state="idle">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3.2a3 3 0 0 0-3 3v5.6a3 3 0 0 0 6 0V6.2a3 3 0 0 0-3-3Z"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4v3.4"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6c0 .6.6.9 1.1.6l9-5.8a.7.7 0 0 0 0-1.2l-9-5.8c-.5-.3-1.1 0-1.1.6Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.6" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13.5M13 6.5l5.5 5.5-5.5 5.5"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.5" cy="15.5" r="3.8"/><path d="m11.3 12.7 8-8M16.3 7.7l2.4 2.4M14.2 9.8l1.8 1.8"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="bar">
+    <div class="mark">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12.00 5.60L12.00 2.40M15.20 6.46L16.00 5.07M17.54 8.80L19.79 7.50M18.40 12.00L19.60 12.00M17.54 15.20L20.14 16.70M15.20 17.54L16.10 19.10M12.00 18.40L12.00 20.60M8.80 17.54L8.10 18.75M6.46 15.20L3.86 16.70M5.60 12.00L4.00 12.00M6.46 8.80L4.38 7.60M8.80 6.46L8.20 5.42"/>
+        <circle cx="12" cy="12" r="2.4"/>
+      </svg>
+      <span class="word">Jarvis</span>
+      <span class="sub">konsol</span>
+    </div>
+    <div class="bar-right">
+      <p class="conn" id="conn" data-tone="idle"><span class="lamp" aria-hidden="true"></span><span id="connText">Menghubungkan…</span></p>
+      <form class="key" id="keyForm" autocomplete="off">
+        <label for="adminKey" class="sr-only">Admin key</label>
+        <svg class="key-icon" aria-hidden="true"><use href="#i-key"/></svg>
+        <input id="adminKey" type="password" placeholder="Admin key" spellcheck="false">
+        <button type="submit" class="btn btn-quiet btn-sm">Simpan</button>
+      </form>
     </div>
   </header>
 
-  <main class="grid">
-    <section class="card talk">
-      <div class="ptt-wrap">
-        <button id="ptt" class="ptt" aria-label="Tahan untuk bicara">
-          <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
-        </button>
-        <div class="meter"><div id="level"></div></div>
-        <p id="hint" class="hint">Tahan tombol (atau <kbd>Spasi</kbd>) sambil bicara, lalu lepas.</p>
-      </div>
+  <main class="deck">
+    <section class="console" aria-labelledby="consoleTitle">
+      <h2 class="label" id="consoleTitle">Simulator perangkat <span class="label-note" id="deviceLabel">device web</span></h2>
 
-      <form id="textForm" class="textform">
-        <input id="textInput" placeholder="…atau ketik pertanyaan" autocomplete="off">
-        <button type="submit">Kirim</button>
-      </form>
+      <div class="console-body">
+        <div class="core-col">
+          <div class="core">
+            <canvas id="scope" aria-hidden="true"></canvas>
+            <button id="ptt" class="ptt" type="button" aria-label="Tahan untuk bicara" aria-describedby="hint">
+              <svg aria-hidden="true"><use href="#i-mic"/></svg>
+            </button>
+          </div>
+          <div class="state" role="status" aria-live="polite">
+            <p class="state-name"><span class="state-lamp" aria-hidden="true"></span><span id="stateName">Siap</span><span id="stateTime" class="state-time"></span></p>
+            <p class="hint" id="hint">Tahan tombol atau <kbd>Spasi</kbd> sambil bicara, lalu lepas.</p>
+          </div>
+        </div>
 
-      <div class="exchange">
-        <div class="bubble you"><span class="who">Kamu</span><p id="youText" class="muted">—</p></div>
-        <div class="bubble bot"><span class="who">Jarvis</span><p id="botText" class="muted">—</p></div>
-      </div>
+        <div class="readout">
+          <div class="exchange">
+            <div class="line">
+              <span class="who">Kamu</span>
+              <p id="youText" class="said empty">Belum ada percakapan.</p>
+            </div>
+            <div class="line bot">
+              <span class="who">Jarvis</span>
+              <p id="botText" class="said empty">Jawaban Jarvis muncul di sini, lengkap dengan rincian waktunya.</p>
+            </div>
+          </div>
 
-      <div class="timings" id="timings"></div>
-      <div class="row-actions">
-        <button id="resetConv" class="ghost">Mulai percakapan baru</button>
-        <span class="muted small" id="deviceLabel">device: web</span>
+          <div class="pipeline" id="pipeline" hidden>
+            <div class="pipe-head">
+              <span class="label">Suara pertama</span>
+              <span class="readout-num"><b id="firstAudio">–</b> dtk</span>
+            </div>
+            <div class="pipe-bar" id="pipeBar"></div>
+            <ul class="pipe-legend" id="pipeLegend"></ul>
+          </div>
+
+          <form id="textForm" class="ask">
+            <label for="textInput" class="sr-only">Ketik pertanyaan</label>
+            <input id="textInput" placeholder="Atau ketik pertanyaan…" autocomplete="off">
+            <button type="submit" class="btn btn-primary btn-icon" aria-label="Kirim"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+          </form>
+          <div class="console-foot">
+            <span class="foot-note">Jarvis mengingat percakapan selama tidak ada jeda 10 menit.</span>
+            <button id="resetConv" type="button" class="btn btn-quiet btn-sm">Percakapan baru</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="card settings">
-      <h2>Suara &amp; otak</h2>
-      <label>Urutan TTS (pertama dicoba dulu)
-        <select id="ttsChain">
-          <option value="openai_audio,edge">gpt-audio-mini → edge (natural)</option>
-          <option value="edge">edge saja (paling cepat)</option>
-          <option value="elevenlabs,openai_audio,edge">ElevenLabs → gpt-audio-mini → edge</option>
-          <option value="openai_audio">gpt-audio-mini saja</option>
-        </select>
-      </label>
-      <div class="voice-row">
-        <label>Suara gpt-audio <select id="openaiVoice"></select></label>
-        <button class="ghost" data-preview="openai_audio">▶</button>
-      </div>
-      <div class="voice-row">
-        <label>Suara edge <select id="edgeVoice"></select></label>
-        <button class="ghost" data-preview="edge">▶</button>
-      </div>
-      <div class="voice-row">
-        <label>Suara ElevenLabs <select id="elevenVoice"></select></label>
-        <button class="ghost" data-preview="elevenlabs">▶</button>
-      </div>
-      <label>Kecepatan bicara <span id="rateVal">1.00</span>
-        <input id="speechRate" type="range" min="0.8" max="1.2" step="0.05" value="1">
-      </label>
-      <label>Model otak
-        <select id="llmModel">
-          <option value="anthropic/claude-haiku-5.5">Claude Haiku 5.5 (cepat)</option>
-          <option value="anthropic/claude-sonnet-5.5">Claude Sonnet 5.5</option>
-          <option value="anthropic/claude-opus-5.5">Claude Opus 5.5</option>
-        </select>
-      </label>
-      <label>Catatan persona (opsional)
-        <textarea id="persona" rows="3" placeholder="Misal: Pemilik rumah bernama Rafa. Panggil dia 'Bos'."></textarea>
-      </label>
-      <div class="row-actions">
-        <button id="saveSettings">Simpan pengaturan</button>
-        <span id="settingsMsg" class="muted small"></span>
-      </div>
-      <div id="ttsStatus" class="muted small"></div>
-    </section>
+    <aside class="panel" aria-labelledby="panelTitle" id="panel">
+      <h2 class="label" id="panelTitle">Pengaturan</h2>
+      <p class="locked-note" id="lockedNote" hidden>Masukkan admin key di kanan atas untuk melihat dan mengubah pengaturan.</p>
 
-    <section class="card log">
-      <div class="log-head"><h2>Log percakapan</h2><button id="refreshLog" class="ghost">Muat ulang</button></div>
+      <div class="group">
+        <h3 class="group-title">Suara</h3>
+        <div class="field">
+          <span class="field-label" id="ttsChain-label">Rantai suara</span>
+          <div id="ttsChain"></div>
+          <ul class="providers" id="ttsStatus" aria-label="Status penyedia suara"></ul>
+        </div>
+
+        <div class="field voice" data-provider="openai_audio">
+          <span class="field-label" id="openaiVoice-label">Suara gpt-audio-mini</span>
+          <div class="voice-row">
+            <div id="openaiVoice"></div>
+            <button type="button" class="btn btn-quiet btn-icon preview" data-preview="openai_audio" aria-label="Putar contoh suara gpt-audio-mini" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+          </div>
+          <span class="field-note" data-note="openai_audio"></span>
+        </div>
+
+        <div class="field voice" data-provider="edge">
+          <span class="field-label" id="edgeVoice-label">Suara Edge</span>
+          <div class="voice-row">
+            <div id="edgeVoice"></div>
+            <button type="button" class="btn btn-quiet btn-icon preview" data-preview="edge" aria-label="Putar contoh suara Edge" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+          </div>
+          <span class="field-note" data-note="edge"></span>
+        </div>
+
+        <div class="field voice" data-provider="elevenlabs">
+          <span class="field-label" id="elevenVoice-label">Suara ElevenLabs</span>
+          <div class="voice-row">
+            <div id="elevenVoice"></div>
+            <button type="button" class="btn btn-quiet btn-icon preview" data-preview="elevenlabs" aria-label="Putar contoh suara ElevenLabs" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+          </div>
+          <span class="field-note" data-note="elevenlabs"></span>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="speechRate">Kecepatan bicara</label>
+            <output class="field-value" id="rateVal" for="speechRate">1,00×</output>
+          </div>
+          <input id="speechRate" class="range" type="range" min="0.8" max="1.2" step="0.05" value="1">
+          <div class="range-scale" aria-hidden="true"><span>0,8</span><span>0,9</span><span>1,0</span><span>1,1</span><span>1,2</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3 class="group-title">Otak</h3>
+        <div class="field">
+          <span class="field-label" id="llmModel-label">Model</span>
+          <div id="llmModel"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="persona">Catatan persona</label>
+          <textarea id="persona" rows="3" placeholder="Misal: Pemilik rumah bernama Rafa. Panggil dia Bos."></textarea>
+          <span class="field-note static">Opsional. Ditambahkan ke instruksi Jarvis di setiap percakapan.</span>
+        </div>
+      </div>
+
+      <div class="savebar">
+        <span class="save-msg" id="settingsMsg" role="status" aria-live="polite"></span>
+        <button id="saveSettings" type="button" class="btn btn-primary" disabled>Simpan</button>
+      </div>
+    </aside>
+
+    <section class="log" aria-labelledby="logTitle">
+      <div class="log-head">
+        <h2 class="label" id="logTitle">Log percakapan <span class="label-note" id="logCount"></span></h2>
+        <div class="log-tools">
+          <button id="liveToggle" type="button" class="btn btn-quiet btn-sm live" aria-pressed="true"><span class="lamp" aria-hidden="true"></span>Langsung</button>
+          <button id="refreshLog" type="button" class="btn btn-quiet btn-sm">Muat ulang</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Waktu</th><th>Device</th><th>Kamu</th><th>Jarvis</th><th>STT</th><th>Suara pertama</th><th>TTS</th><th>Status</th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col" class="c-time">Waktu</th>
+              <th scope="col">Percakapan</th>
+              <th scope="col" class="c-resp">Respons</th>
+              <th scope="col" class="c-status">Status</th>
+            </tr>
+          </thead>
           <tbody id="logBody"></tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <script src="static/app.js"></script>
+  <script src="static/app.js?v=2"></script>
 </body>
 </html>
