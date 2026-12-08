@@ -1,0 +1,27 @@
+# Deploy on the server:  cd ~/iot-jarvis/server && docker compose up -d --build
+# Secrets come from ../.env (repo root, not committed). The container joins the
+# Docker network of the Cloudflare tunnel so the tunnel can reach it by name.
+services:
+  jarvis:
+    build: .
+    image: iot-jarvis:latest
+    container_name: iot-jarvis
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - jarvis-data:/data
+    ports:
+      - "127.0.0.1:8787:8000"   # local access on the host for debugging
+    networks:
+      - default
+      - tunnel
+
+networks:
+  tunnel:
+    external: true
+    name: ${TUNNEL_NETWORK:-portalio_default}
+
+volumes:
+  jarvis-data:

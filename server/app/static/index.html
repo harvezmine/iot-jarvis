@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis — Simulator</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="dot" id="statusDot"></span><b>Jarvis</b><span class="muted">simulator perangkat</span></div>
+    <div class="keybox">
+      <input id="adminKey" type="password" placeholder="Admin key" autocomplete="off">
+      <button id="saveKey" class="ghost">Simpan</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card talk">
+      <div class="ptt-wrap">
+        <button id="ptt" class="ptt" aria-label="Tahan untuk bicara">
+          <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+        </button>
+        <div class="meter"><div id="level"></div></div>
+        <p id="hint" class="hint">Tahan tombol (atau <kbd>Spasi</kbd>) sambil bicara, lalu lepas.</p>
+      </div>
+
+      <form id="textForm" class="textform">
+        <input id="textInput" placeholder="…atau ketik pertanyaan" autocomplete="off">
+        <button type="submit">Kirim</button>
+      </form>
+
+      <div class="exchange">
+        <div class="bubble you"><span class="who">Kamu</span><p id="youText" class="muted">—</p></div>
+        <div class="bubble bot"><span class="who">Jarvis</span><p id="botText" class="muted">—</p></div>
+      </div>
+
+      <div class="timings" id="timings"></div>
+      <div class="row-actions">
+        <button id="resetConv" class="ghost">Mulai percakapan baru</button>
+        <span class="muted small" id="deviceLabel">device: web</span>
+      </div>
+    </section>
+
+    <section class="card settings">
+      <h2>Suara &amp; otak</h2>
+      <label>Urutan TTS (pertama dicoba dulu)
+        <select id="ttsChain">
+          <option value="openai_audio,edge">gpt-audio-mini → edge (natural)</option>
+          <option value="edge">edge saja (paling cepat)</option>
+          <option value="elevenlabs,openai_audio,edge">ElevenLabs → gpt-audio-mini → edge</option>
+          <option value="openai_audio">gpt-audio-mini saja</option>
+        </select>
+      </label>
+      <div class="voice-row">
+        <label>Suara gpt-audio <select id="openaiVoice"></select></label>
+        <button class="ghost" data-preview="openai_audio">▶</button>
+      </div>
+      <div class="voice-row">
+        <label>Suara edge <select id="edgeVoice"></select></label>
+        <button class="ghost" data-preview="edge">▶</button>
+      </div>
+      <div class="voice-row">
+        <label>Suara ElevenLabs <select id="elevenVoice"></select></label>
+        <button class="ghost" data-preview="elevenlabs">▶</button>
+      </div>
+      <label>Kecepatan bicara <span id="rateVal">1.00</span>
+        <input id="speechRate" type="range" min="0.8" max="1.2" step="0.05" value="1">
+      </label>
+      <label>Model otak
+        <select id="llmModel">
+          <option value="anthropic/claude-haiku-5.5">Claude Haiku 5.5 (cepat)</option>
+          <option value="anthropic/claude-sonnet-5.5">Claude Sonnet 5.5</option>
+          <option value="anthropic/claude-opus-5.5">Claude Opus 5.5</option>
+        </select>
+      </label>
+      <label>Catatan persona (opsional)
+        <textarea id="persona" rows="3" placeholder="Misal: Pemilik rumah bernama Rafa. Panggil dia 'Bos'."></textarea>
+      </label>
+      <div class="row-actions">
+        <button id="saveSettings">Simpan pengaturan</button>
+        <span id="settingsMsg" class="muted small"></span>
+      </div>
+      <div id="ttsStatus" class="muted small"></div>
+    </section>
+
+    <section class="card log">
+      <div class="log-head"><h2>Log percakapan</h2><button id="refreshLog" class="ghost">Muat ulang</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Waktu</th><th>Device</th><th>Kamu</th><th>Jarvis</th><th>STT</th><th>Suara pertama</th><th>TTS</th><th>Status</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="static/app.js"></script>
+</body>
+</html>

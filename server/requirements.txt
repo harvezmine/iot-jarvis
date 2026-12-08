@@ -1,0 +1,6 @@
+anthropic>=2.17,<3
+fastapi>=0.165,<1
+uvicorn[standard]>=0.56,<1
+edge-tts>=7.4,<8
+numpy>=2.2,<3
+tzdata>=2025.1

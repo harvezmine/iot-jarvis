@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+firmware/jarvis/config.h
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# runtime data
+server/data/
+data/
+
+# misc
+.DS_Store
